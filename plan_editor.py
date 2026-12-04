@@ -133,79 +133,33 @@ class PlanEditor:
                 current_section = None
                 continue
             
-            # 检测列表
-            if line.startswith(('-', '*', '+')) or re.match(r'^\d+\.', line):
-                if current_section and current_section.section_type != 'list':
-                    if current_section.content.strip():
-                        self.sections.append(current_section)
-                    
-                    section_counter += 1
-                    current_section = EditableSection(
-                        section_id=f"list_{section_counter}",
-                        title="列表",
-                        content=line,
-                        section_type='list',
-                        level=0,
-                        start_line=i,
-                        end_line=i,
-                        is_editable=True
-                    )
-                elif current_section and current_section.section_type == 'list':
-                    current_section.content += '\n' + line
-                    current_section.end_line = i
-                else:
-                    section_counter += 1
-                    current_section = EditableSection(
-                        section_id=f"list_{section_counter}",
-                        title="列表",
-                        content=line,
-                        section_type='list',
-                        level=0,
-                        start_line=i,
-                        end_line=i,
-                        is_editable=True
-                    )
+            if not line:
                 i += 1
                 continue
-            
-            # 普通段落
-            if line:
-                if current_section and current_section.section_type == 'paragraph':
-                    current_section.content += '\n' + line
-                    current_section.end_line = i
-                elif current_section and current_section.section_type == 'heading':
-                    # 标题后的第一个段落
-                    section_counter += 1
-                    new_section = EditableSection(
-                        section_id=f"paragraph_{section_counter}",
-                        title="段落",
-                        content=line,
-                        section_type='paragraph',
-                        level=0,
-                        start_line=i,
-                        end_line=i,
-                        is_editable=True
-                    )
+
+            if line.startswith(('-', '*', '+')) or re.match(r'^\d+\.', line):
+                section_type, title = 'list', "列表"
+            else:
+                section_type, title = 'paragraph', "段落"
+
+            if current_section and current_section.section_type == section_type:
+                current_section.content += '\n' + line
+                current_section.end_line = i
+            else:
+                if current_section:
                     self.sections.append(current_section)
-                    current_section = new_section
-                else:
-                    if current_section and current_section.content.strip():
-                        self.sections.append(current_section)
-                    
-                    section_counter += 1
-                    current_section = EditableSection(
-                        section_id=f"paragraph_{section_counter}",
-                        title="段落",
-                        content=line,
-                        section_type='paragraph',
-                        level=0,
-                        start_line=i,
-                        end_line=i,
-                        is_editable=True
-                    )
-            
+                section_counter += 1
+                current_section = EditableSection(
+                    section_id=f"{section_type}_{section_counter}",
+                    title=title,
+                    content=line,
+                    section_type=section_type,
+                    level=0,
+                    start_line=i,
+                    end_line=i,
+                )
             i += 1
-        
+
         # 保存最后一个段落
         if current_section and current_section.content.strip():
             self.sections.append(current_section)
