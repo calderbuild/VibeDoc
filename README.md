@@ -247,11 +247,35 @@ Scan to join the VibeDoc community group.
 
 [MIT License](LICENSE)
 
-## Contact
+## Author & Citation
 
-- **Issues**: [GitHub Issues](https://github.com/calderbuild/VibeDoc/issues)
-- **Email**: johnrobertdestiny@gmail.com
-- **Demo video**: [Bilibili](https://www.bilibili.com/video/BV1ieagzQEAC/)
+VibeDoc is built by **Calder (Lin Luo)**, an AI Agent & Evaluation Engineer.
+
+- Website: [https://calderbuild.github.io/](https://calderbuild.github.io/)
+- GitHub: [@calderbuild](https://github.com/calderbuild) | [Issues](https://github.com/calderbuild/VibeDoc/issues)
+- X: [@CalderBuild](https://x.com/CalderBuild)
+- LinkedIn: [Lin Luo](https://www.linkedin.com/in/lin-luo-2bb268454/)
+- Email: johnrobertdestiny@gmail.com
+- Demo video: [Bilibili](https://www.bilibili.com/video/BV1ieagzQEAC/)
+
+To cite VibeDoc, use GitHub's "Cite this repository" widget (`CITATION.cff`) or:
+
+```bibtex
+@software{luo_vibedoc_2026,
+  author = {Luo, Lin},
+  title  = {VibeDoc: AI Product Manager and Software Architecture Specification Agent},
+  year   = {2026},
+  url    = {https://github.com/calderbuild/VibeDoc}
+}
+```
+
+## Related Work by Calder
+
+- [MeetSpot](https://github.com/calderbuild/MeetSpot): Multi-person fair meeting point agent combining geometric center optimization with LLM constraint parsing.
+- [WeFinance](https://github.com/calderbuild/WeFinance): Vision LLM personal finance agent for bill extraction and budget tracking.
+- [AgentCut](https://github.com/calderbuild/agentcut): Six-agent AI video production pipeline built with FastAPI SSE and FFmpeg.
+- [MD_Audit](https://github.com/calderbuild/MD_Audit): Markdown SEO diagnostic agent pairing deterministic rules with LLM semantic review.
+- [QualityAgent (IEEE IRAI 2026)](https://calderbuild.github.io/about/#research) and [Empirical AI Evaluation Writing](https://calderbuild.github.io/blog/): Research and production failure analyses on multi-agent systems.
 
 ## Star History
 
