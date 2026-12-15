@@ -18,7 +18,7 @@
 
 2. **导入项目**
    ```
-   仓库地址: https://github.com/JasonRobertDestiny/VibeDocs.git
+   仓库地址: https://github.com/calderbuild/VibeDoc.git
    分支: modelscope
    SDK: Gradio
    ```
@@ -38,8 +38,8 @@
 
 ```bash
 # 克隆项目
-git clone https://github.com/JasonRobertDestiny/VibeDocs.git
-cd VibeDocs
+git clone https://github.com/calderbuild/VibeDoc.git
+cd VibeDoc
 
 # 切换到正确分支
 git checkout modelscope
@@ -60,7 +60,7 @@ python app.py
 ### 完整部署配置
 
 **项目信息：**
-- **仓库地址：** `https://github.com/JasonRobertDestiny/VibeDocs.git`
+- **仓库地址：** `https://github.com/calderbuild/VibeDoc.git`
 - **分支：** `modelscope`
 - **SDK：** `Gradio`
 - **Python版本：** `3.11`
@@ -127,8 +127,8 @@ python app.py
 
 ```bash
 # 克隆项目
-git clone https://github.com/JasonRobertDestiny/VibeDocs.git
-cd VibeDocs
+git clone https://github.com/calderbuild/VibeDoc.git
+cd VibeDoc
 
 # 配置环境变量
 cp .env.example .env
@@ -167,8 +167,8 @@ docker run -d \
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/JasonRobertDestiny/VibeDocs.git
-cd VibeDocs
+git clone https://github.com/calderbuild/VibeDoc.git
+cd VibeDoc
 
 # 2. 创建虚拟环境（可选）
 python -m venv venv

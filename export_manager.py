@@ -354,7 +354,7 @@ generator: VibeDoc AI Agent v1.0
 ### 🤖 生成信息：
 - 生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
 - 生成工具: VibeDoc AI Agent v1.0
-- 项目地址: https://github.com/JasonRobertDestiny/VibeDocs
+- 项目地址: https://github.com/calderbuild/VibeDoc
 
 ### 💡 使用建议：
 1. 优先使用 HTML 格式查看，支持最佳的视觉效果

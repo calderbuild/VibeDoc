@@ -115,16 +115,16 @@ We announce security updates through:
 - **Release Notes**
 - **Email Notifications** (for critical issues)
 
-Subscribe to releases to stay informed: [Watch Repository → Releases](https://github.com/JasonRobertDestiny/VibeDoc/releases)
+Subscribe to releases to stay informed: [Watch Repository → Releases](https://github.com/calderbuild/VibeDoc/releases)
 
 ## 📞 Contact
 
 For security concerns:
-- **Email**: johnrobertdestinv@gmail.com (Security Team)
+- **Email**: johnrobertdestiny@gmail.com (Security Team)
 - **PGP Key**: Available on request
 
 For general inquiries:
-- **Email**: johnrobertdestinv@gmail.com
+- **Email**: johnrobertdestiny@gmail.com
 - **GitHub Issues**: For non-security bugs
 - **Demo Video**: [Watch on Bilibili](https://www.bilibili.com/video/BV1ieagzQEAC/)
 
