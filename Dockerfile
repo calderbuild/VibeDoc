@@ -1,47 +1,37 @@
-# VibeDoc Agent应用 - Docker配置
-# 为魔塔MCP&Agent挑战赛2025优化
-FROM python:3.11-slim
+# VibeDoc v2.0 - Bidirectional AI Architecture Studio
+FROM python:3.12-slim
 
-# Agent应用标签
-LABEL name="VibeDoc Agent Application"
-LABEL description="智能Agent开发计划生成器 - MCP多服务协作"
-LABEL version="1.0.0"
-LABEL competition="魔塔MCP&Agent挑战赛2025"
+LABEL org.opencontainers.image.title="VibeDoc"
+LABEL org.opencontainers.image.description="Bidirectional AI Architecture Studio: Idea -> Agent Spec Pack & Backend Code -> Architecture Map + Gap Audit"
+LABEL org.opencontainers.image.version="2.0.0"
+LABEL org.opencontainers.image.source="https://github.com/calderbuild/VibeDoc"
 
-# 设置工作目录
 WORKDIR /app
 
-# Agent应用环境变量
-ENV PYTHONUNBUFFERED=1
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV AGENT_APP_MODE=production
-ENV MCP_SERVICES_ENABLED=true
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HOST=0.0.0.0 \
+    PORT=7860 \
+    ENVIRONMENT=production
 
-# 安装系统依赖
-RUN apt-get update && apt-get install -y \
-    build-essential \
+# Minimal runtime utility for container healthcheck
+RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-# 复制requirements文件
 COPY requirements.txt .
-
-# 安装Python依赖
 RUN pip install --no-cache-dir -r requirements.txt
 
-# 复制应用代码
 COPY . .
 
-# 创建非root用户
-RUN useradd -m -u 1000 appuser && chown -R appuser:appuser /app
+# Run as non-root user
+RUN useradd --create-home --uid 1000 appuser \
+    && chown -R appuser:appuser /app
 USER appuser
 
-# 暴露端口
-EXPOSE 3000
+EXPOSE 7860
 
-# 健康检查
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:3000/ || exit 1
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD curl -fsS http://localhost:7860/api/health || exit 1
 
-# 启动命令
 CMD ["python", "app.py"]

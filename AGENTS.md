@@ -1,25 +1,51 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The Gradio entry point lives in `app.py`, which orchestrates planning (`plan_editor.py`), narrative assembly (`explanation_manager.py`), prompt tuning (`prompt_optimizer.py`), MCP connectivity (`enhanced_mcp_client.py`), and export flows (`export_manager.py`). Configuration and feature toggles sit in `config.py`, pulling secrets from `.env`. Generated assets (mock plans, diagrams) belong in `HandVoice_Development_Plan.md` and `image/`. Containerization artifacts (`Dockerfile`, `docker-compose.yml`) and dependency locks (`requirements.txt`) stay at the repo root for easy CI wiring.
+VibeDoc v2.0 is a modular FastAPI + CLI + stdio MCP package centered in `vibedoc/`:
+
+- `app.py`: Thin FastAPI/Uvicorn entry point serving the Web Studio on `HOST:PORT` (default `0.0.0.0:7860`).
+- `config.py`: Multi-provider `AppConfig`, `AIModelConfig`, and `MCPServiceConfig` with `validate_config()`, `get_config_summary()`, and live `refresh()`.
+- `export_manager.py`: Backward-compatible multi-format document exporter (Markdown, HTML, DOCX, ReportLab PDF, and bundle ZIPs).
+- `vibedoc/models.py`: Frozen shared dataclasses (`SourceFile`, `RouteInfo`, `DataModelInfo`, `AuthMechanism`, `ExternalIntegration`, `AuditFinding`, `ArchitectureReport`, `SliceCard`, `SpecPack`, `LLMResult`) and severity/category constants.
+- `vibedoc/security.py`: SSRF-safe URL validator/fetcher, zip-slip and zip-bomb archive guard, secret redactor, and HTML/link sanitizers.
+- `vibedoc/llm_client.py`: Self-contained multi-provider OpenAI-compatible HTTP client (`deepseek`, `gemini`, `siliconflow`, `ollama`, `openai_compatible`, `offline`) with per-request BYOK overrides.
+- `vibedoc/code_analyzer.py`, `vibedoc/gap_auditor.py`, `vibedoc/samples.py`: Pure-Python AST and JS/TS backend architecture extractor, 7 deterministic audit rules, health scoring, remediation prompt generator, and built-in demo backends.
+- `vibedoc/spec_generator.py`, `vibedoc/mermaid_renderer.py`, `vibedoc/bundle_exporter.py`: Agent-ready Spec Pack compiler (`SPEC.md`, `AGENTS.md`, `TASKS.md`), Mermaid v11 sanitizer/builders, and ZIP/HTML/MD exporters.
+- `vibedoc/cli.py`, `vibedoc/__main__.py`, `vibedoc/mcp_server.py`: `python -m vibedoc` CLI (`audit`, `spec`, `mcp`, `serve`) and zero-dependency stdio JSON-RPC 2.0 MCP server.
+- `vibedoc/web.py`, `vibedoc/static/`: FastAPI routes (`/api/health`, `/api/samples`, `/api/audit`, `/api/audit/upload`, `/api/spec`, `/api/spec/refine`, `/api/export/*`) and zero-build HTML/CSS/Vanilla JS Architecture Studio UI.
+- `tests/`: Automated `pytest` unit, security, CLI, MCP, and API smoke suite.
+- Root infra: `requirements.txt`, `.env.example`, `Dockerfile`, `docker-compose.yml`, `CITATION.cff`, `SECURITY.md`, `DEPLOYMENT.md`.
 
 ## Build, Test & Development Commands
 ```bash
-python -m venv .venv && source .venv/bin/activate  # create local env
-pip install -r requirements.txt                    # sync dependencies
-python app.py                                      # launch Gradio dev server on :7860
-docker compose up --build                          # full-stack preview with MCP adapters
+python -m venv .venv && source .venv/bin/activate  # create local env (Python 3.12 recommended)
+pip install -r requirements.txt                    # install dependencies
+python app.py                                      # launch Web Studio on http://localhost:7860
+python -m vibedoc audit --sample fastapi           # run deterministic Backend Lens demo
+python -m vibedoc spec "Webhook relay" --offline   # generate offline Agent Spec Pack
+python -m vibedoc mcp                              # start stdio JSON-RPC 2.0 MCP server
+pytest -q                                          # run full automated test suite
+ruff check .                                       # lint Python modules
+docker compose up --build                          # containerized build with /api/health check
 ```
-Run manual smoke tests (Generate Plan → Export → Prompt Optimizer) before touching core files, as no automated suite exists yet.
 
 ## Coding Style & Naming Conventions
-Follow PEP8, 4-space indentation, and keep functions focused on a single responsibility with ≤3 logical nesting levels. All magic numbers/strings must be promoted to named constants in the nearest module scope. Key business logic branches require concise Chinese comments to aid bilingual reviewers. Prefer descriptive snake_case for functions/variables, PascalCase for dataclasses, and kebab-case for asset filenames.
+- Follow PEP8, 4-space indentation, and LF (`\n`) line endings.
+- Keep functions single-responsibility with `<= 3` logical nesting levels.
+- Promote magic numbers and strings to named constants in the nearest module scope.
+- Add concise Chinese comments on key business logic branches to support bilingual reviewers.
+- Use `snake_case` for functions and variables, `PascalCase` for dataclasses and classes, and `kebab-case` for static/asset filenames.
 
-## Testing Guidelines
-Until a formal test harness lands, rely on reproducible manual runs: 1) start `python app.py`, 2) feed a known prompt (see `HandVoice_Development_Plan.md`), 3) verify the generated plan, visual exports, and MCP-backed knowledge injection. Document observed results in the PR description, including browser screenshots or exported files when regressions are possible.
+## Testing & Determinism Invariants
+- Keep `vibedoc/code_analyzer.py` and `vibedoc/gap_auditor.py` deterministic, pure, and functional with zero API keys; optional LLM semantic review must never break or fail the deterministic baseline report.
+- Never require a paid OpenAI Platform API key as the default provider; keep `offline` deterministic mode working cleanly in CI.
+- Run `pytest -q` and `ruff check .` before opening a PR, and add regression tests for any new audit rule, security boundary, or export format.
 
 ## Commit & Pull Request Guidelines
-Recent history favors Conventional Commit prefixes (`refactor:`, `feat:`, `docs:`). Keep messages under 72 characters in the subject and explain rationale plus testing notes in the body. Every PR should link relevant GitHub issues, summarize manual test evidence, attach UI diffs or CLI logs, and highlight which modules changed. Avoid force-pushing shared branches.
+- Use Conventional Commit prefixes (`feat:`, `fix:`, `refactor:`, `docs:`, `test:`) with subjects under 72 characters and concise rationale in the body.
+- Summarize verification results (`pytest -q`, `ruff check .`, and any UI/CLI/MCP smoke output) in the PR description. Avoid force-pushing shared branches.
 
 ## Security & Configuration Tips
-Never commit `.env` or real API keys; rely on `.env.example` conventions and `config.AppConfig.validate_config()` before deployment. Double-check that MCP endpoints and `SILICONFLOW_API_KEY` load from environment variables in CI. SEO integrations have a hard rule: do not modify `analyzer.py`’s `is_quality_keyword()` implementation (lines 12-89) or any public API contracts that consume it.
+- Never commit `.env` or real API keys; keep `.env.example` synchronized with `config.py`.
+- Validate environment configuration via `config.AppConfig.validate_config()` before deployment and confirm secrets never appear in `get_config_summary()`, `/api/health`, logs, or error payloads.
+- Route all external URL fetches through `vibedoc.security.safe_fetch_text()`, all `.zip` uploads through `vibedoc.security.extract_safe_zip()`, and all surfaced error/evidence strings through `vibedoc.security.redact_secrets()`.

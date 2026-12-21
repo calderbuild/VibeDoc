@@ -1,67 +1,65 @@
-# Python缓存
+# Python 缓存与虚拟环境
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
+*$py.class
 .Python
 env/
 venv/
-.env
 .venv/
+.env
+.env.*
+!.env.example
 
-# 测试文件
-test_*.py
+# 打包与构建产物
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+.vercel/
+.vercel
+
+# 测试与静态检查缓存（保留 tests/test_*.py 纳入 Git 跟踪）
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+.cache
+.hypothesis/
+nosetests.xml
+coverage.xml
+*.cover
+
+# 临时文件与本地日志
 debug_*.py
 validate_*.py
 deployment_check.py
-
-# 结果文件
 result*.txt
 result*.md
 *.log
 vlog.log
-
-# 临时文件
 tmp*.md
 *_backup.py
 *_optimized.py
 *.tmp
-.DS_Store
+vibedoc-out/
+spec-pack/
 
-# 开发文档
+# 本地私有配置与笔记
 develop.md
 OPTIMIZATION_*.md
 CLAUDE.md
 ui_enhancements.html
-
-# 配置文件
 configuration.json
 
-# 图片文件（如果不需要）
-image*.png
-
-# 标准Python忽略文件
-pip-log.txt
-pip-delete-this-directory.txt
-.tox
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.git
-.mypy_cache
-.pytest_cache
-.hypothesis
-
-# IDE文件
+# IDE 与系统文件
 .vscode/
 .idea/
 *.swp
 *.swo
 *~
-
-# 系统文件
+.DS_Store
 Thumbs.db
 Desktop.ini

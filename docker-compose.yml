@@ -1,60 +1,36 @@
-version: '3.8'
-
 services:
   vibedoc:
     build: .
     container_name: vibedoc-app
     ports:
-      - "3000:3000"
+      - "${PORT:-7860}:7860"
     environment:
-      - NODE_ENV=production
-      - PORT=3000
-      - SILICON_FLOW_API_KEY=${SILICON_FLOW_API_KEY}
-      - DEEPWIKI_SSE_URL=${DEEPWIKI_SSE_URL}
-      - FETCH_SSE_URL=${FETCH_SSE_URL}
+      - HOST=0.0.0.0
+      - PORT=7860
+      - ENVIRONMENT=${ENVIRONMENT:-production}
+      - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - VIBEDOC_PROVIDER=${VIBEDOC_PROVIDER:-auto}
+      - VIBEDOC_MODEL=${VIBEDOC_MODEL:-}
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      - SILICONFLOW_API_KEY=${SILICONFLOW_API_KEY:-}
+      - OLLAMA_BASE_URL=${OLLAMA_BASE_URL:-}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+      - VIBEDOC_API_BASE_URL=${VIBEDOC_API_BASE_URL:-}
+      - VIBEDOC_API_KEY=${VIBEDOC_API_KEY:-}
+      - API_TIMEOUT=${API_TIMEOUT:-90}
+      - DEEPWIKI_MCP_URL=${DEEPWIKI_MCP_URL:-}
+      - FETCH_MCP_URL=${FETCH_MCP_URL:-}
+      - MCP_TIMEOUT=${MCP_TIMEOUT:-30}
     env_file:
-      - .env
+      - path: .env
+        required: false
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:3000/"]
+      test: ["CMD", "curl", "-fsS", "http://localhost:7860/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
-    networks:
-      - vibedoc-network
-
-  # 可选：Redis缓存服务
-  redis:
-    image: redis:7-alpine
-    container_name: vibedoc-redis
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    networks:
-      - vibedoc-network
-
-  # 可选：Nginx反向代理
-  nginx:
-    image: nginx:alpine
-    container_name: vibedoc-nginx
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./ssl:/etc/nginx/ssl:ro
-    depends_on:
-      - vibedoc
-    restart: unless-stopped
-    networks:
-      - vibedoc-network
-
-volumes:
-  redis-data:
-
-networks:
-  vibedoc-network:
-    driver: bridge
+      start_period: 15s

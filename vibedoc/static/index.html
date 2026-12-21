@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VibeDoc v2.0: Bidirectional Architecture Studio</title>
+  <meta name="description" content="Reverse-engineer backend code into architecture maps and deterministic gap audits, or compile product ideas into AI-agent-ready spec packs.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231D4ED8' stroke-width='2' stroke-linecap='square'%3E%3Crect x='2' y='2' width='20' height='20' rx='3' fill='%23EBF1FE'/%3E%3Cpath d='M7 9h10M7 15h10M14 6.5L17 9l-3 2.5M10 12.5L7 15l3 2.5'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to workspace</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand-cluster">
+        <a href="/" class="brand-link" aria-label="VibeDoc v2.0 Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" stroke-linejoin="miter">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M8 9h8M8 15h8"></path>
+              <path d="M13 6.5L16 9l-3 2.5"></path>
+              <path d="M11 12.5L8 15l3 2.5"></path>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-title-row">
+              <span class="brand-name">VibeDoc</span>
+              <span class="brand-version">v2.0</span>
+            </span>
+            <span class="brand-tagline">Bidirectional Architecture Studio</span>
+          </span>
+        </a>
+      </div>
+
+      <nav class="workspace-tabs" role="tablist" aria-label="Studio Workspaces">
+        <button
+          type="button"
+          class="tab-btn is-active"
+          id="tab-btn-audit"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-audit"
+          data-tab="audit"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="M20 20l-3.5-3.5"></path>
+            <path d="M8.5 11h5M11 8.5v5"></path>
+          </svg>
+          <span>Backend Lens</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-btn-spec"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-spec"
+          data-tab="spec"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+            <polyline points="14 3 14 9 20 9"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span>Spec Studio</span>
+        </button>
+
+        <button
+          type="button"
+          class="tab-btn"
+          id="tab-btn-cli"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-cli"
+          data-tab="cli"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <polyline points="4 17 10 11 4 5"></polyline>
+            <line x1="12" y1="19" x2="20" y2="19"></line>
+          </svg>
+          <span>CLI &amp; MCP</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button
+          type="button"
+          class="status-pill"
+          id="provider-status-pill"
+          aria-expanded="false"
+          aria-controls="byok-drawer"
+          title="Configure AI provider or session BYOK settings"
+        >
+          <span class="status-dot" id="provider-status-dot" aria-hidden="true"></span>
+          <span class="status-label" id="provider-status-text">Checking engine...</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-open-byok"
+          aria-expanded="false"
+          aria-controls="byok-drawer"
+          title="Provider &amp; BYOK settings"
+          aria-label="Provider and BYOK settings"
+        >
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <line x1="4" y1="6" x2="20" y2="6"></line>
+            <circle cx="9" cy="6" r="2"></circle>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <circle cx="15" cy="12" r="2"></circle>
+            <line x1="4" y1="18" x2="20" y2="18"></line>
+            <circle cx="10" cy="18" r="2"></circle>
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          id="btn-theme-toggle"
+          title="Toggle Light / Dark drafting board"
+          aria-label="Toggle color theme"
+        >
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible Session-Only Provider / BYOK Drawer -->
+    <section
+      class="byok-drawer"
+      id="byok-drawer"
+      aria-label="Provider and session BYOK settings"
+      hidden
+    >
+      <div class="byok-drawer-inner">
+        <div class="byok-header">
+          <div>
+            <h2 class="byok-title">Provider &amp; Session BYOK</h2>
+            <p class="byok-subtitle">
+              Override the active model per browser session. Keys stay strictly in JavaScript memory, are never saved to localStorage, and are redacted from server logs.
+            </p>
+          </div>
+          <div class="byok-header-meta">
+            <span class="security-badge" id="byok-memory-badge">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+              </svg>
+              <span>Memory Only</span>
+            </span>
+            <button type="button" class="btn-ghost btn-xs" id="btn-close-byok">Close</button>
+          </div>
+        </div>
+
+        <div class="byok-grid">
+          <div class="field-group">
+            <label class="field-label" for="byok-provider">Provider</label>
+            <select id="byok-provider" class="field-control">
+              <option value="">Server Default (Auto)</option>
+              <option value="deepseek">DeepSeek</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="siliconflow">SiliconFlow</option>
+              <option value="ollama">Ollama (Local)</option>
+              <option value="openai_compatible">OpenAI-Compatible</option>
+              <option value="offline">Offline Deterministic</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="byok-model">Model Override <span class="label-opt">(optional)</span></label>
+            <input
+              type="text"
+              id="byok-model"
+              class="field-control field-mono"
+              placeholder="e.g. deepseek-chat / gemini-2.5-flash"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="byok-api-key">Session API Key <span class="label-opt">(never persisted)</span></label>
+            <input
+              type="password"
+              id="byok-api-key"
+              class="field-control field-mono"
+              placeholder="Paste key for this tab only"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="byok-base-url">Base URL <span class="label-opt">(optional)</span></label>
+            <input
+              type="url"
+              id="byok-base-url"
+              class="field-control field-mono"
+              placeholder="https://api.example.com/v1"
+              autocomplete="off"
+              spellcheck="false"
+            >
+          </div>
+        </div>
+
+        <div class="byok-footer">
+          <span class="byok-env-info" id="byok-env-info">Server environment providers: loading...</span>
+          <div class="byok-footer-actions">
+            <button type="button" class="btn-ghost btn-sm" id="btn-byok-reset">Clear Session Override</button>
+            <button type="button" class="btn-primary btn-sm" id="btn-byok-apply">Apply for Session</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <main id="main-workspace" class="main-shell">
+    <!-- ==================== TAB 1: BACKEND LENS ==================== -->
+    <section
+      id="panel-audit"
+      class="workspace-panel is-active"
+      role="tabpanel"
+      aria-labelledby="tab-btn-audit"
+    >
+      <div class="studio-split">
+        <!-- Left Input Deck -->
+        <aside class="input-deck" aria-label="Backend source input">
+          <div class="deck-header">
+            <h1 class="deck-title">Backend Lens</h1>
+            <p class="deck-desc">
+              Map routes, models, auth guards, and external calls from Python or JS/TS code. Runs 7 deterministic gap checks offline.
+            </p>
+          </div>
+
+          <div class="sample-bar" aria-label="One-click sample backends">
+            <span class="micro-label">Sample Backends</span>
+            <div class="sample-buttons" id="audit-sample-buttons">
+              <button type="button" class="sample-chip" data-sample="fastapi_saas">FastAPI SaaS</button>
+              <button type="button" class="sample-chip" data-sample="express_prisma">Express + Prisma</button>
+              <button type="button" class="sample-chip" data-sample="hardened_fastapi">Hardened FastAPI</button>
+            </div>
+          </div>
+
+          <form id="audit-form" class="deck-form" novalidate>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="audit-project-name">Project Name</label>
+                <input
+                  type="text"
+                  id="audit-project-name"
+                  class="field-control"
+                  placeholder="billing-service"
+                  maxlength="80"
+                >
+              </div>
+              <div class="field-group field-toggle-cell">
+                <span class="field-label">AI Review</span>
+                <label class="toggle-control" for="audit-enable-ai">
+                  <input type="checkbox" id="audit-enable-ai">
+                  <span class="toggle-track" aria-hidden="true"></span>
+                  <span class="toggle-text">Semantic pass</span>
+                </label>
+              </div>
+            </div>
+
+            <div
+              class="dropzone"
+              id="audit-dropzone"
+              tabindex="0"
+              role="button"
+              aria-label="Drop or select a Python, JavaScript, TypeScript, or ZIP file"
+            >
+              <input
+                type="file"
+                id="audit-file-input"
+                class="sr-only"
+                accept=".py,.js,.jsx,.ts,.tsx,.mjs,.cjs,.sql,.prisma,.zip"
+              >
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="17 8 12 3 7 8"></polyline>
+                <line x1="12" y1="3" x2="12" y2="15"></line>
+              </svg>
+              <span class="dropzone-text" id="audit-dropzone-label">
+                Drop <code>.py</code>, <code>.js</code>, <code>.ts</code>, or <code>.zip</code>, or click to browse
+              </span>
+              <button type="button" class="btn-ghost btn-xs" id="btn-clear-upload" hidden>Clear file</button>
+            </div>
+
+            <div class="field-group field-grow">
+              <div class="field-label-row">
+                <label class="field-label" for="audit-code">Source Code <span class="label-opt">(multi-file via <code># file:</code> or <code>// file:</code>)</span></label>
+                <span class="char-counter" id="audit-code-stats">0 lines</span>
+              </div>
+              <textarea
+                id="audit-code"
+                class="code-textarea"
+                rows="14"
+                spellcheck="false"
+                placeholder="# file: app/routes/orders.py&#10;@router.post('/api/orders')&#10;async def create_order(request: Request):&#10;    payload = await request.json()&#10;    ..."
+                aria-describedby="audit-code-error"
+              ></textarea>
+              <p class="field-error" id="audit-code-error" role="alert" hidden></p>
+            </div>
+
+            <div class="deck-submit-row">
+              <button type="submit" class="btn-primary btn-block" id="btn-analyze-audit">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                </svg>
+                <span>Analyze Architecture</span>
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Right Results Workspace -->
+        <div class="results-stage" id="audit-results-stage">
+          <!-- Error State Banner (never collapses into empty state) -->
+          <div class="alert-banner alert-error" id="audit-error-banner" role="alert" hidden>
+            <div class="alert-body">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <div>
+                <p class="alert-title">Audit failed</p>
+                <p class="alert-message" id="audit-error-text"></p>
+              </div>
+            </div>
+            <div class="alert-actions">
+              <button type="button" class="btn-secondary btn-xs" id="btn-audit-retry">Retry</button>
+              <button type="button" class="btn-ghost btn-xs" id="btn-audit-dismiss-error">Dismiss</button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="state-empty drafting-surface" id="audit-empty-state">
+            <div class="empty-content">
+              <div class="empty-heading-row">
+                <svg class="empty-inline-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="4" width="7" height="5" rx="1"></rect>
+                  <rect x="14" y="4" width="7" height="5" rx="1"></rect>
+                  <rect x="8.5" y="15" width="7" height="5" rx="1"></rect>
+                  <path d="M10 6.5h4M6.5 9v3h5.5v3M17.5 9v3H12"></path>
+                </svg>
+                <h2 class="empty-title">Inspect a backend before it hits production</h2>
+              </div>
+              <p class="empty-desc">
+                Paste code, drop a repository archive, or load a built-in fixture to generate a live Mermaid architecture diagram, route protection matrix, deterministic security findings, and an agent remediation prompt.
+              </p>
+              <div class="empty-actions">
+                <button type="button" class="btn-primary btn-sm" data-quick-sample="fastapi_saas">Run FastAPI SaaS Demo</button>
+                <button type="button" class="btn-secondary btn-sm" data-quick-sample="express_prisma">Run Express + Prisma</button>
+                <button type="button" class="btn-ghost btn-sm" data-quick-sample="hardened_fastapi">Inspect Hardened 100/100</button>
+              </div>
+              <dl class="empty-specs">
+                <div>
+                  <dt>Static Rules</dt>
+                  <dd>AUTH-001 · VAL-001 · ERR-001 · SEC-001..003 · REL-001</dd>
+                </div>
+                <div>
+                  <dt>Parsers</dt>
+                  <dd>Python AST (FastAPI, Flask, Django) + JS/TS (Express, Fastify, Hono, Next.js)</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div class="state-loading" id="audit-loading-state" aria-live="polite" hidden>
+            <div class="loading-header">
+              <span class="spinner" aria-hidden="true"></span>
+              <span id="audit-loading-label">Parsing routes, auth guards, models, and security rules...</span>
+            </div>
+            <div class="skeleton-bar skeleton-xl"></div>
+            <div class="skeleton-bar skeleton-diagram"></div>
+            <div class="skeleton-grid">
+              <div class="skeleton-bar skeleton-md"></div>
+              <div class="skeleton-bar skeleton-md"></div>
+            </div>
+          </div>
+
+          <!-- Populated State -->
+          <div class="audit-populated" id="audit-populated-state" hidden>
+            <!-- Executive Metrics Strip -->
+            <section class="metrics-strip" aria-label="Architecture health summary">
+              <div class="score-block">
+                <div class="score-ring-wrap" aria-label="Health score">
+                  <svg class="score-ring" viewBox="0 0 64 64" width="60" height="60" aria-hidden="true">
+                    <circle class="score-ring-track" cx="32" cy="32" r="26"></circle>
+                    <circle class="score-ring-fill" id="audit-score-arc" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="0"></circle>
+                  </svg>
+                  <span class="score-value tabular" id="audit-score-value">100</span>
+                </div>
+                <div class="score-meta">
+                  <div class="score-project-row">
+                    <h2 class="result-project-name" id="audit-result-title">backend</h2>
+                    <span class="mode-badge" id="audit-mode-badge">Deterministic</span>
+                  </div>
+                  <div class="framework-badges" id="audit-frameworks"></div>
+                </div>
+              </div>
+
+              <div class="inventory-metrics">
+                <div class="metric-cell">
+                  <span class="metric-num tabular" id="metric-routes">0</span>
+                  <span class="metric-label">Routes</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-num tabular" id="metric-models">0</span>
+                  <span class="metric-label">Models</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-num tabular" id="metric-auth">0</span>
+                  <span class="metric-label">Auth</span>
+                </div>
+                <div class="metric-cell">
+                  <span class="metric-num tabular" id="metric-externals">0</span>
+                  <span class="metric-label">Externals</span>
+                </div>
+              </div>
+
+              <div class="severity-summary" id="audit-severity-pills" aria-label="Findings by severity"></div>
+            </section>
+
+            <!-- Export Bar -->
+            <div class="export-bar">
+              <div class="export-meta">
+                <span class="micro-label">Export Bundle</span>
+                <span class="export-hint" id="audit-files-scanned">0 files scanned</span>
+              </div>
+              <div class="export-buttons">
+                <button type="button" class="btn-secondary btn-xs" data-export-audit="zip">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>.zip Bundle</span>
+                </button>
+                <button type="button" class="btn-ghost btn-xs" data-export-audit="md">.md</button>
+                <button type="button" class="btn-ghost btn-xs" data-export-audit="html">.html</button>
+                <button type="button" class="btn-ghost btn-xs" data-export-audit="json">.json</button>
+              </div>
+            </div>
+
+            <!-- Interactive Mermaid Diagram Stage -->
+            <section class="diagram-card" aria-label="Interactive architecture diagrams">
+              <div class="diagram-toolbar">
+                <div class="segmented-control" role="tablist" aria-label="Audit diagram type">
+                  <button type="button" class="seg-btn is-active" id="audit-diag-arch" data-audit-diagram="architecture" role="tab" aria-selected="true">Architecture Map</button>
+                  <button type="button" class="seg-btn" id="audit-diag-flow" data-audit-diagram="request_flow" role="tab" aria-selected="false">Request &amp; Auth Flow</button>
+                </div>
+
+                <div class="diagram-controls">
+                  <div class="zoom-group" aria-label="Diagram zoom controls">
+                    <button type="button" class="icon-btn-sm" id="audit-zoom-out" title="Zoom out" aria-label="Zoom out">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                    <span class="zoom-readout tabular" id="audit-zoom-label">100%</span>
+                    <button type="button" class="icon-btn-sm" id="audit-zoom-in" title="Zoom in" aria-label="Zoom in">
+                      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    </button>
+                    <button type="button" class="btn-ghost btn-xs" id="audit-zoom-reset">Reset</button>
+                  </div>
+
+                  <button type="button" class="btn-ghost btn-xs" id="audit-toggle-raw">Source</button>
+                  <button type="button" class="btn-ghost btn-xs" id="audit-copy-mermaid">Copy Mermaid</button>
+                  <button type="button" class="btn-secondary btn-xs" id="audit-download-svg">Download SVG</button>
+                </div>
+              </div>
+
+              <div class="diagram-viewport drafting-surface" id="audit-diagram-viewport">
+                <div class="diagram-canvas-inner" id="audit-diagram-render"></div>
+              </div>
+              <div class="diagram-fallback-note" id="audit-diagram-note" hidden></div>
+            </section>
+
+            <!-- Sub-Workspace Tabs: Findings / Routes & Components / Remediation Prompt -->
+            <section class="detail-panel" aria-label="Detailed inspection panels">
+              <div class="subtab-bar" role="tablist" aria-label="Audit inspection sections">
+                <button type="button" class="subtab-btn is-active" data-audit-subtab="findings" role="tab" aria-selected="true">
+                  Gap Findings <span class="count-pill tabular" id="subtab-findings-count">0</span>
+                </button>
+                <button type="button" class="subtab-btn" data-audit-subtab="routes" role="tab" aria-selected="false">
+                  Routes &amp; Components <span class="count-pill tabular" id="subtab-routes-count">0</span>
+                </button>
+                <button type="button" class="subtab-btn" data-audit-subtab="prompt" role="tab" aria-selected="false">
+                  Agent Remediation Prompt
+                </button>
+              </div>
+
+              <!-- Subtab 1: Findings -->
+              <div class="subtab-pane is-active" id="audit-pane-findings">
+                <div class="filter-bar" id="findings-filter-bar" role="group" aria-label="Filter findings by severity">
+                  <button type="button" class="filter-chip is-active" data-sev-filter="all">All</button>
+                  <button type="button" class="filter-chip" data-sev-filter="critical">Critical</button>
+                  <button type="button" class="filter-chip" data-sev-filter="high">High</button>
+                  <button type="button" class="filter-chip" data-sev-filter="medium">Medium</button>
+                  <button type="button" class="filter-chip" data-sev-filter="low">Low</button>
+                </div>
+                <div id="audit-findings-list" class="findings-list"></div>
+              </div>
+
+              <!-- Subtab 2: Routes & Components -->
+              <div class="subtab-pane" id="audit-pane-routes" hidden>
+                <div class="table-scroll">
+                  <table class="data-table" id="audit-routes-table">
+                    <thead>
+                      <tr>
+                        <th>Method</th>
+                        <th>Path &amp; Handler</th>
+                        <th>Auth</th>
+                        <th>Validators</th>
+                        <th>DB &amp; Externals</th>
+                        <th>Location</th>
+                      </tr>
+                    </thead>
+                    <tbody id="audit-routes-tbody"></tbody>
+                  </table>
+                </div>
+                <div class="components-strip" id="audit-components-strip"></div>
+              </div>
+
+              <!-- Subtab 3: Agent Remediation Prompt -->
+              <div class="subtab-pane" id="audit-pane-prompt" hidden>
+                <div class="code-pane-header">
+                  <p class="code-pane-desc">Paste directly into Claude Code, Codex, Cursor, or Antigravity to resolve findings systematically.</p>
+                  <button type="button" class="btn-primary btn-xs" id="btn-copy-remediation">Copy Prompt</button>
+                </div>
+                <pre class="code-block" id="audit-remediation-code"></pre>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SPEC STUDIO ==================== -->
+    <section
+      id="panel-spec"
+      class="workspace-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-spec"
+      hidden
+    >
+      <div class="studio-split">
+        <!-- Left Input Deck -->
+        <aside class="input-deck" aria-label="Spec Studio inputs">
+          <div class="deck-header">
+            <h1 class="deck-title">Spec Studio</h1>
+            <p class="deck-desc">
+              Compile a rough product concept into an AI-agent-ready specification pack: <code>SPEC.md</code>, <code>AGENTS.md</code>, vertical <code>TASKS.md</code> slices, and diagrams.
+            </p>
+          </div>
+
+          <form id="spec-form" class="deck-form" novalidate>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label class="field-label" for="spec-idea">Product Idea</label>
+                <button type="button" class="btn-ghost btn-xs" id="btn-refine-idea">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M12 20h9"></path>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+                  </svg>
+                  <span>Refine Idea</span>
+                </button>
+              </div>
+              <textarea
+                id="spec-idea"
+                class="field-textarea"
+                rows="6"
+                minlength="8"
+                maxlength="8000"
+                placeholder="Example: Multi-tenant webhook relay with HMAC signature verification, exponential retry queue, dead-letter replay API, and delivery analytics dashboard."
+                aria-describedby="spec-idea-error"
+              ></textarea>
+              <div class="field-meta-row">
+                <p class="field-error" id="spec-idea-error" role="alert" hidden></p>
+                <span class="char-counter tabular" id="spec-idea-counter">0 / 8000</span>
+              </div>
+              <div class="refine-notice" id="spec-refine-notice" hidden>
+                <span id="spec-refine-label">Refined</span>
+                <button type="button" class="btn-ghost btn-xs" id="btn-undo-refine">Undo</button>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="spec-stack">Stack Preset</label>
+                <select id="spec-stack" class="field-control">
+                  <option value="auto">Auto</option>
+                  <option value="fastapi_nextjs">FastAPI + Next.js</option>
+                  <option value="nextjs_fullstack">Next.js Fullstack</option>
+                  <option value="python_cli_mcp">Python CLI + MCP</option>
+                  <option value="go_react">Go + React</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="spec-language">Output Language</label>
+                <select id="spec-language" class="field-control">
+                  <option value="en">English</option>
+                  <option value="zh">中文</option>
+                  <option value="bilingual">Bilingual</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="spec-ref-url">Reference URL <span class="label-opt">(optional)</span></label>
+              <input
+                type="url"
+                id="spec-ref-url"
+                class="field-control field-mono"
+                placeholder="https://docs.example.com/architecture"
+                aria-describedby="spec-url-hint spec-url-error"
+              >
+              <p class="field-hint" id="spec-url-hint">SSRF-protected: public http/https URLs only; private IPs and metadata endpoints are blocked.</p>
+              <p class="field-error" id="spec-url-error" role="alert" hidden></p>
+            </div>
+
+            <div class="field-group">
+              <label class="toggle-control" for="spec-enable-ai">
+                <input type="checkbox" id="spec-enable-ai" checked>
+                <span class="toggle-track" aria-hidden="true"></span>
+                <span class="toggle-text">Use Live AI (when available; falls back cleanly to deterministic mode)</span>
+              </label>
+            </div>
+
+            <div class="deck-submit-row">
+              <button type="submit" class="btn-primary btn-block" id="btn-generate-spec">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="12" y1="18" x2="12" y2="12"></line>
+                  <line x1="9" y1="15" x2="15" y2="15"></line>
+                </svg>
+                <span>Generate Spec Pack</span>
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Right Spec Output Stage -->
+        <div class="results-stage" id="spec-results-stage">
+          <!-- Error Banner -->
+          <div class="alert-banner alert-error" id="spec-error-banner" role="alert" hidden>
+            <div class="alert-body">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <div>
+                <p class="alert-title">Spec generation failed</p>
+                <p class="alert-message" id="spec-error-text"></p>
+              </div>
+            </div>
+            <div class="alert-actions">
+              <button type="button" class="btn-secondary btn-xs" id="btn-spec-retry">Retry</button>
+              <button type="button" class="btn-ghost btn-xs" id="btn-spec-dismiss-error">Dismiss</button>
+            </div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="state-empty drafting-surface" id="spec-empty-state">
+            <div class="empty-content">
+              <div class="empty-heading-row">
+                <svg class="empty-inline-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="4" y="3" width="11" height="15" rx="1.5"></rect>
+                  <rect x="9" y="6" width="11" height="15" rx="1.5"></rect>
+                  <line x1="12" y1="10" x2="17" y2="10"></line>
+                  <line x1="12" y1="13.5" x2="17" y2="13.5"></line>
+                  <line x1="12" y1="17" x2="15.5" y2="17"></line>
+                </svg>
+                <h2 class="empty-title">Draft an AI-agent-ready specification pack</h2>
+              </div>
+              <p class="empty-desc">
+                Describe what you are building and VibeDoc compiles architecture boundaries, non-goals, API contracts, a concise <code>AGENTS.md</code> repo contract, and vertical slices ready for Claude Code, Codex, Cursor, or Antigravity.
+              </p>
+              <div class="empty-actions">
+                <button type="button" class="btn-secondary btn-sm" data-example-idea="Multi-tenant webhook relay with HMAC verification, retry queue, dead-letter replay API, and delivery analytics">Webhook Relay SaaS</button>
+                <button type="button" class="btn-ghost btn-sm" data-example-idea="Local-first CLI and MCP server that audits SQL migrations for lock risks and destructive schema changes">SQL Migration Auditor CLI</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <div class="state-loading" id="spec-loading-state" aria-live="polite" hidden>
+            <div class="loading-header">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Compiling SPEC.md, AGENTS.md, vertical slice cards, and Mermaid diagrams...</span>
+            </div>
+            <div class="skeleton-bar skeleton-xl"></div>
+            <div class="skeleton-grid">
+              <div class="skeleton-bar skeleton-md"></div>
+              <div class="skeleton-bar skeleton-md"></div>
+            </div>
+            <div class="skeleton-bar skeleton-diagram"></div>
+          </div>
+
+          <!-- Populated State -->
+          <div class="spec-populated" id="spec-populated-state" hidden>
+            <section class="spec-summary-bar" aria-label="Spec pack metadata">
+              <div class="spec-summary-main">
+                <h2 class="result-project-name" id="spec-result-title">Project</h2>
+                <div class="badge-row" id="spec-meta-badges"></div>
+              </div>
+              <div class="export-buttons">
+                <button type="button" class="btn-secondary btn-xs" data-export-spec="zip">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>.zip Agent Pack</span>
+                </button>
+                <button type="button" class="btn-ghost btn-xs" data-export-spec="md">.md</button>
+                <button type="button" class="btn-ghost btn-xs" data-export-spec="html">.html</button>
+                <button type="button" class="btn-ghost btn-xs" data-export-spec="docx">.docx</button>
+                <button type="button" class="btn-ghost btn-xs" data-export-spec="pdf">.pdf</button>
+              </div>
+            </section>
+
+            <div class="ref-summary-banner" id="spec-ref-banner" hidden></div>
+
+            <section class="detail-panel" aria-label="Spec artifacts">
+              <div class="subtab-bar" role="tablist" aria-label="Spec files">
+                <button type="button" class="subtab-btn is-active" data-spec-subtab="spec_md" role="tab" aria-selected="true">SPEC.md</button>
+                <button type="button" class="subtab-btn" data-spec-subtab="agents_md" role="tab" aria-selected="false">AGENTS.md <span class="count-pill tabular" id="agents-line-count">0 lines</span></button>
+                <button type="button" class="subtab-btn" data-spec-subtab="tasks_md" role="tab" aria-selected="false">TASKS.md <span class="count-pill tabular" id="spec-slice-count">0</span></button>
+                <button type="button" class="subtab-btn" data-spec-subtab="diagrams" role="tab" aria-selected="false">Diagrams</button>
+              </div>
+
+              <!-- SPEC.md -->
+              <div class="subtab-pane is-active" id="spec-pane-spec_md">
+                <div class="code-pane-header">
+                  <span class="micro-label">System Specification</span>
+                  <div class="inline-actions">
+                    <button type="button" class="btn-ghost btn-xs" data-toggle-md-raw="spec">Raw Markdown</button>
+                    <button type="button" class="btn-secondary btn-xs" data-copy-spec-field="spec_md">Copy SPEC.md</button>
+                  </div>
+                </div>
+                <article class="markdown-doc" id="spec-md-rendered"></article>
+                <pre class="code-block" id="spec-md-raw" hidden></pre>
+              </div>
+
+              <!-- AGENTS.md -->
+              <div class="subtab-pane" id="spec-pane-agents_md" hidden>
+                <div class="code-pane-header">
+                  <span class="micro-label">Repository Agent Contract</span>
+                  <div class="inline-actions">
+                    <button type="button" class="btn-ghost btn-xs" data-toggle-md-raw="agents">Raw Markdown</button>
+                    <button type="button" class="btn-secondary btn-xs" data-copy-spec-field="agents_md">Copy AGENTS.md</button>
+                  </div>
+                </div>
+                <article class="markdown-doc" id="agents-md-rendered"></article>
+                <pre class="code-block" id="agents-md-raw" hidden></pre>
+              </div>
+
+              <!-- TASKS.md -->
+              <div class="subtab-pane" id="spec-pane-tasks_md" hidden>
+                <div class="code-pane-header">
+                  <span class="micro-label">Vertical Implementation Slices</span>
+                  <div class="inline-actions">
+                    <button type="button" class="btn-ghost btn-xs" id="btn-toggle-tasks-raw">Raw TASKS.md</button>
+                    <button type="button" class="btn-secondary btn-xs" data-copy-spec-field="tasks_md">Copy TASKS.md</button>
+                  </div>
+                </div>
+                <div class="slices-grid" id="spec-slices-grid"></div>
+                <pre class="code-block" id="spec-tasks-raw" hidden></pre>
+              </div>
+
+              <!-- Spec Diagrams -->
+              <div class="subtab-pane" id="spec-pane-diagrams" hidden>
+                <div class="diagram-toolbar diagram-toolbar-inset">
+                  <div class="segmented-control" role="tablist" aria-label="Spec diagram type">
+                    <button type="button" class="seg-btn is-active" id="spec-diag-arch" data-spec-diagram="architecture" role="tab" aria-selected="true">Architecture</button>
+                    <button type="button" class="seg-btn" id="spec-diag-seq" data-spec-diagram="sequence" role="tab" aria-selected="false">Sequence</button>
+                  </div>
+                  <div class="diagram-controls">
+                    <div class="zoom-group" aria-label="Spec diagram zoom">
+                      <button type="button" class="icon-btn-sm" id="spec-zoom-out" title="Zoom out" aria-label="Zoom out">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                      <span class="zoom-readout tabular" id="spec-zoom-label">100%</span>
+                      <button type="button" class="icon-btn-sm" id="spec-zoom-in" title="Zoom in" aria-label="Zoom in">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      </button>
+                      <button type="button" class="btn-ghost btn-xs" id="spec-zoom-reset">Reset</button>
+                    </div>
+                    <button type="button" class="btn-ghost btn-xs" id="spec-toggle-raw">Source</button>
+                    <button type="button" class="btn-ghost btn-xs" id="spec-copy-mermaid">Copy Mermaid</button>
+                    <button type="button" class="btn-secondary btn-xs" id="spec-download-svg">Download SVG</button>
+                  </div>
+                </div>
+                <div class="diagram-viewport drafting-surface" id="spec-diagram-viewport">
+                  <div class="diagram-canvas-inner" id="spec-diagram-render"></div>
+                </div>
+                <div class="diagram-fallback-note" id="spec-diagram-note" hidden></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CLI & MCP ==================== -->
+    <section
+      id="panel-cli"
+      class="workspace-panel"
+      role="tabpanel"
+      aria-labelledby="tab-btn-cli"
+      hidden
+    >
+      <div class="cli-shell">
+        <div class="cli-intro">
+          <h1 class="deck-title">CLI &amp; Native stdio MCP Server</h1>
+          <p class="deck-desc">
+            Run deterministic architecture gates in CI pipelines or connect VibeDoc directly to Claude Code, Cursor, Codex, and Antigravity over zero-dependency JSON-RPC 2.0 stdio.
+          </p>
+        </div>
+
+        <div class="cli-grid">
+          <!-- CLI Commands Column -->
+          <section class="sheet-card" aria-label="CLI commands">
+            <div class="sheet-card-header">
+              <h2 class="sheet-title">Command-Line Interface</h2>
+              <span class="mono-pill">python -m vibedoc</span>
+            </div>
+
+            <div class="cmd-list">
+              <div class="cmd-item">
+                <div class="cmd-header">
+                  <span class="cmd-title">CI Security &amp; Architecture Gate</span>
+                  <button type="button" class="btn-ghost btn-xs" data-copy-text="python -m vibedoc audit ./src --fail-on high">Copy</button>
+                </div>
+                <p class="cmd-caption">Exits with code 2 when any finding reaches high or critical severity.</p>
+                <pre class="code-block code-inline">python -m vibedoc audit ./src --fail-on high</pre>
+              </div>
+
+              <div class="cmd-item">
+                <div class="cmd-header">
+                  <span class="cmd-title">Audit Directory &amp; Export Bundle</span>
+                  <button type="button" class="btn-ghost btn-xs" data-copy-text="python -m vibedoc audit ./src --out-dir ./audit-out --zip audit-bundle.zip">Copy</button>
+                </div>
+                <p class="cmd-caption">Writes ARCHITECTURE_MAP.md, GAP_AUDIT.md, REMEDIATION_PROMPT.md, diagrams, and audit.json.</p>
+                <pre class="code-block code-inline">python -m vibedoc audit ./src --out-dir ./audit-out --zip audit-bundle.zip</pre>
+              </div>
+
+              <div class="cmd-item">
+                <div class="cmd-header">
+                  <span class="cmd-title">Run Built-in Sample Offline</span>
+                  <button type="button" class="btn-ghost btn-xs" data-copy-text="python -m vibedoc audit --sample fastapi --format md">Copy</button>
+                </div>
+                <p class="cmd-caption">Zero-key smoke verification against built-in FastAPI, Express, or Hardened fixtures.</p>
+                <pre class="code-block code-inline">python -m vibedoc audit --sample fastapi --format md</pre>
+              </div>
+
+              <div class="cmd-item">
+                <div class="cmd-header">
+                  <span class="cmd-title">Generate Agent Spec Pack</span>
+                  <button type="button" class="btn-ghost btn-xs" data-copy-text='python -m vibedoc spec "Multi-tenant webhook relay with retry queue" --stack fastapi_nextjs --out-dir ./spec-pack'>Copy</button>
+                </div>
+                <p class="cmd-caption">Add <code>--offline</code> to force deterministic output without external model calls.</p>
+                <pre class="code-block code-inline">python -m vibedoc spec "Multi-tenant webhook relay with retry queue" --stack fastapi_nextjs --out-dir ./spec-pack</pre>
+              </div>
+
+              <div class="cmd-item">
+                <div class="cmd-header">
+                  <span class="cmd-title">Start Web Studio Server</span>
+                  <button type="button" class="btn-ghost btn-xs" data-copy-text="python -m vibedoc serve --host 0.0.0.0 --port 7860">Copy</button>
+                </div>
+                <pre class="code-block code-inline">python -m vibedoc serve --host 0.0.0.0 --port 7860</pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- MCP Config Column -->
+          <section class="sheet-card" aria-label="MCP Server Configuration">
+            <div class="sheet-card-header">
+              <h2 class="sheet-title">MCP Client Configuration</h2>
+              <span class="mono-pill">stdio JSON-RPC 2.0</span>
+            </div>
+
+            <div class="segmented-control mcp-client-tabs" role="tablist" aria-label="MCP client selector">
+              <button type="button" class="seg-btn is-active" data-mcp-client="claude" role="tab" aria-selected="true">Claude Code</button>
+              <button type="button" class="seg-btn" data-mcp-client="cursor" role="tab" aria-selected="false">Cursor</button>
+              <button type="button" class="seg-btn" data-mcp-client="codex" role="tab" aria-selected="false">Codex</button>
+              <button type="button" class="seg-btn" data-mcp-client="antigravity" role="tab" aria-selected="false">Antigravity</button>
+            </div>
+
+            <div class="cmd-header mcp-config-header">
+              <span class="cmd-caption" id="mcp-config-path">~/.claude.json or project .mcp.json</span>
+              <button type="button" class="btn-primary btn-xs" id="btn-copy-mcp-config">Copy Config</button>
+            </div>
+            <pre class="code-block" id="mcp-config-code"></pre>
+
+            <div class="mcp-tools-list">
+              <h3 class="micro-label">Exposed MCP Tools</h3>
+              <dl class="tool-defs">
+                <div class="tool-def-item">
+                  <dt><code>analyze_backend_architecture</code></dt>
+                  <dd>Extract frameworks, routes, models, auth guards, externals, and sanitized Mermaid diagrams from <code>code</code> or <code>path</code>.</dd>
+                </div>
+                <div class="tool-def-item">
+                  <dt><code>audit_backend_gaps</code></dt>
+                  <dd>Run 7 deterministic security/reliability checks, compute 0–100 score, evaluate optional <code>fail_on</code> CI gate, and return remediation prompts.</dd>
+                </div>
+                <div class="tool-def-item">
+                  <dt><code>generate_agent_spec_pack</code></dt>
+                  <dd>Generate <code>SPEC.md</code>, <code>AGENTS.md</code>, <code>TASKS.md</code>, vertical slices, and architecture/sequence diagrams from a product idea.</dd>
+                </div>
+              </dl>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Non-intrusive Toast Region -->
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/static/studio.js"></script>
+</body>
+</html>

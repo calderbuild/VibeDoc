@@ -1,137 +1,58 @@
 # Security Policy
 
-## 🔒 Supported Versions
+## Supported Versions
 
-We release patches for security vulnerabilities for the following versions:
+Security fixes are maintained for the current major release:
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 2.0.x   | :white_check_mark: |
-| 1.5.x   | :white_check_mark: |
-| < 1.5   | :x:                |
+| Version | Supported |
+| ------- | --------- |
+| 2.0.x   | Yes       |
+| < 2.0   | No        |
 
-## 🐛 Reporting a Vulnerability
+## Reporting a Vulnerability
 
-We take the security of VibeDoc seriously. If you discover a security vulnerability, please follow these steps:
+Do not open a public GitHub issue for security vulnerabilities. Report issues privately by email so they can be investigated and patched before public disclosure.
 
-### 1. **Do Not** Open a Public Issue
+- Contact: **johnrobertdestiny@gmail.com**
+- Target response: initial acknowledgment within 48 hours and a status update within 7 days.
 
-Security vulnerabilities should not be disclosed publicly until a fix is available.
+Please include the affected file or endpoint, reproduction steps, potential impact, and a suggested fix if you have one.
 
-### 2. Report Privately
+## Security Architecture in VibeDoc v2.0
 
-Please report security vulnerabilities by emailing:
+VibeDoc v2.0 enforces explicit input, network, archive, rendering, and credential boundaries inside `vibedoc/security.py`, `vibedoc/llm_client.py`, and `config.py`:
 
-**johnrobertdestinv@gmail.com**
+### 1. SSRF Protection on Reference URLs
+- `validate_public_url()` and `safe_fetch_text()` accept only `http` and `https` URLs and reject embedded credentials (`user:pass@host`).
+- DNS targets are resolved before connecting and blocked if they map to loopback, RFC 1918 private ranges, link-local addresses, cloud metadata endpoints (`169.254.169.254`), multicast, reserved ranges, IPv4-mapped IPv6 private addresses, or `.local` / `.internal` hostnames.
+- Redirects are followed manually (`allow_redirects=False`) with full re-validation on every hop, bounded redirect count, strict timeouts, and a hard byte cap during streaming reads.
 
-Include the following information:
-- Type of vulnerability
-- Affected component(s)
-- Steps to reproduce
-- Potential impact
-- Suggested fix (if any)
+### 2. Archive Upload Safety (`.zip`)
+- `extract_safe_zip()` rejects zip-slip path traversal (`..`), absolute paths, symbolic links, excessive entry counts, and oversized uncompressed archives (zip bombs).
+- Ignored directories (such as `.git`, `node_modules`, `.venv`, `__pycache__`) and non-source file extensions are skipped before analysis.
 
-### 3. Response Timeline
+### 3. Credential Handling and Secret Redaction
+- Server-side provider keys (`DEEPSEEK_API_KEY`, `GEMINI_API_KEY`, `GOOGLE_API_KEY`, `SILICONFLOW_API_KEY`, `VIBEDOC_API_KEY`) are loaded exclusively from environment variables or an untracked local `.env` file.
+- `AIModelConfig.api_key` and `ProviderSettings.api_key` disable `repr` output (`repr=False`) and are omitted from `/api/health` and `AppConfig.get_config_summary()`.
+- Browser BYOK overrides entered in the Web Studio are kept strictly in page memory for the active request and are never written to disk, `localStorage`, or process environment variables.
+- `redact_secrets()` and `redact_sensitive_text()` mask Bearer tokens, JWTs, API keys (`sk-`, `AIza`, `ghp_`, `AKIA`, Slack tokens), database URL passwords, and secret assignments before returning audit evidence, MCP errors, or HTTP error messages.
 
-- **Initial Response**: Within 48 hours
-- **Status Update**: Within 7 days
-- **Fix Timeline**: Varies by severity
+### 4. Output Escaping and Diagram Rendering
+- Exported HTML documents escape metadata and untrusted strings via `escape_html()`, restrict rendered links to `http` / `https` (`is_safe_link()` blocks `javascript:` URIs), and initialize Mermaid v11 with `securityLevel: 'strict'`.
+- ReportLab PDF generation escapes XML control characters (`<`, `>`, `&`) before creating flowables.
 
-## 🛡️ Security Measures
+### 5. Container Hardening
+- The official `Dockerfile` builds on `python:3.12-slim`, installs only required runtime dependencies, drops root privileges to `appuser` (UID 1000), and exposes port `7860` with an `/api/health` healthcheck.
 
-### Application Security
+## Operator Best Practices
 
-- **Input Validation**: All user inputs are sanitized
-- **API Key Protection**: Environment variables only
-- **HTTPS**: Enforced for all external communications
-- **Rate Limiting**: Protection against abuse
-- **Error Handling**: No sensitive data in error messages
+- Keep `.env` untracked (ignored in `.gitignore`) and never commit live API keys.
+- Run `python -c "from config import AppConfig; print(AppConfig().validate_config())"` before deployment.
+- Terminate TLS and enforce rate limits at your reverse proxy (Caddy, Nginx, or platform ingress) when exposing VibeDoc on a public network.
+- If you only need architecture mapping and deterministic gap auditing, run VibeDoc in `offline` mode with no API keys configured at all.
 
-### Data Privacy
+## Contact
 
-- **No Storage**: We don't store user data permanently
-- **Temporary Files**: Auto-deleted after session
-- **API Keys**: Never logged or exposed
-- **External Services**: Minimal data sharing
-
-### Dependencies
-
-- **Regular Updates**: Dependencies updated monthly
-- **Security Scanning**: Automated vulnerability checks
-- **License Compliance**: All dependencies vetted
-
-## 🔐 Best Practices for Users
-
-### API Key Security
-
-```bash
-# ✅ Good: Use environment variables
-export SILICONFLOW_API_KEY=your_key_here
-
-# ❌ Bad: Never commit API keys
-SILICONFLOW_API_KEY=sk-xxxxx  # Don't do this!
-```
-
-### Deployment Security
-
-```bash
-# Use strong passwords for production deployments
-# Regularly update the application
-# Monitor logs for suspicious activity
-# Use HTTPS in production
-```
-
-### Docker Security
-
-```dockerfile
-# Run as non-root user
-USER nonroot
-
-# Use specific versions
-FROM python:3.11-slim
-
-# Scan images regularly
-docker scan vibedoc:latest
-```
-
-## 📋 Security Checklist
-
-Before deploying to production:
-
-- [ ] API keys stored securely (environment variables)
-- [ ] HTTPS enabled
-- [ ] Rate limiting configured
-- [ ] Logging enabled and monitored
-- [ ] Dependencies updated
-- [ ] Security headers configured
-- [ ] Access controls in place
-- [ ] Backup strategy implemented
-
-## 🔄 Security Updates
-
-We announce security updates through:
-
-- **GitHub Security Advisories**
-- **Release Notes**
-- **Email Notifications** (for critical issues)
-
-Subscribe to releases to stay informed: [Watch Repository → Releases](https://github.com/calderbuild/VibeDoc/releases)
-
-## 📞 Contact
-
-For security concerns:
-- **Email**: johnrobertdestiny@gmail.com (Security Team)
-- **PGP Key**: Available on request
-
-For general inquiries:
-- **Email**: johnrobertdestiny@gmail.com
-- **GitHub Issues**: For non-security bugs
-- **Demo Video**: [Watch on Bilibili](https://www.bilibili.com/video/BV1ieagzQEAC/)
-
-## 🙏 Acknowledgments
-
-We appreciate security researchers who responsibly disclose vulnerabilities. Contributors will be acknowledged (with permission) in our security advisories.
-
----
-
-**Thank you for helping keep VibeDoc secure!** 🛡️
+- Security reports: johnrobertdestiny@gmail.com
+- General bug reports: [GitHub Issues](https://github.com/calderbuild/VibeDoc/issues)
+- Demo video: [Bilibili](https://www.bilibili.com/video/BV1ieagzQEAC/)

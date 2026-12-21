@@ -1,217 +1,180 @@
-# VibeDoc: AI Product Manager and Architect
+# VibeDoc v2.0: Bidirectional AI Architecture Studio
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
-[![Gradio](https://img.shields.io/badge/Gradio-5.34.1-orange)](https://gradio.app/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Web%20Studio-009688.svg)](https://fastapi.tiangolo.com/)
+[![MCP](https://img.shields.io/badge/MCP-stdio%20JSON--RPC%202.0-1D4ED8.svg)](https://modelcontextprotocol.io/)
 [![GitHub stars](https://img.shields.io/github/stars/calderbuild/VibeDoc?style=social)](https://github.com/calderbuild/VibeDoc)
 
 <div align="center">
 
-**Turn a one-line product idea into a complete development plan in 1 to 3 minutes**
+**Map existing backend code into architecture diagrams and gap audits in under 1 second, or compile a product idea into an agent-ready spec pack.**
 
 Best Topic Award, OpenManus Hackathon
 
-[Online Demo](https://modelscope.cn/studios/JasonRobert/Vibedocs) | [Demo Video](https://www.bilibili.com/video/BV1ieagzQEAC/) | [Issues](https://github.com/calderbuild/VibeDoc/issues) | [中文文档](./README.zh.md)
+[Live Demo](https://vibedoc-seven.vercel.app) | [中文文档](./README.zh.md) | [Deployment Guide](./DEPLOYMENT.md) | [Security Policy](./SECURITY.md) | [Demo Video](https://www.bilibili.com/video/BV1ieagzQEAC/) | [Issues](https://github.com/calderbuild/VibeDoc/issues)
 
 </div>
 
 ---
 
-## What it is
+## Why VibeDoc v2.0
 
-VibeDoc takes a rough product idea and writes the plan you would otherwise spend days on: a product overview, a technical architecture with Mermaid diagrams, a phased development plan, and ready-to-use prompts for AI coding tools. You can export the result as Markdown, Word, PDF, or HTML.
+In v1, VibeDoc turned a one-line idea into a long PRD and copy-paste prompts. Modern coding agents (Claude Code, Codex, Cursor, Antigravity) work better from tight repository contracts (`SPEC.md`, `AGENTS.md`, vertical task slices) than from 5,000-word waterfall documents. At the same time, fast AI-assisted coding created the reverse problem: repositories full of opaque backend routes with missing auth checks, raw unvalidated JSON payloads, unhandled database calls, and hardcoded secrets.
 
-It is built for the gap between "I have an idea" and "I can start coding":
+VibeDoc v2.0 closes both sides of that loop inside one zero-build FastAPI Web Studio, a CLI CI gate, and a zero-dependency stdio MCP server. Core static analysis and deterministic exports run locally with zero API keys; optional live LLMs layer semantic review and richer spec synthesis on top.
 
-- You have an idea but no actionable plan.
-- Writing specs and architecture docs takes too long.
-- You want AI coding tools to help, but writing good prompts is hard.
-- You need architecture, flow, and Gantt charts without a diagramming tool.
+## Core Capabilities
 
-![VibeDoc Interface](./image/vibedoc.png)
+### 1. Backend Lens (Code -> Architecture Map & Gap Audit)
 
-## Features
+Paste single or multi-file backend code (`# file:` / `// file:`), upload `.py`, `.js`, `.ts`, or `.zip` archives, or point the CLI/MCP server at a local repository.
 
-### Development plan generation
+- **Supported stacks**: Python (`FastAPI`, `Flask`, `Django` / DRF via stdlib `ast`) and JavaScript/TypeScript (`Express`, `Fastify`, `Hono`, `Next.js` App Router).
+- **Interactive Mermaid v11 diagrams**: Generates an Architecture Map (Clients, Auth Guards / `No Auth` bypass edges, Routes, Data Models, External Services) and a Request & Auth Flow sequence diagram with zoom, raw copy, and SVG download.
+- **7 deterministic gap checks (< 1s, zero API keys)**:
+  - `AUTH-001`: Mutating or sensitive routes missing authentication guards
+  - `VAL-001`: Raw `request.json()` / `req.body` or untyped payloads without schema validation (Pydantic, Zod, Joi, Yup)
+  - `ERR-001`: Database or external calls without error handling
+  - `SEC-001`: Hardcoded secrets or API credentials (evidence automatically redacted)
+  - `SEC-002`: SQL string interpolation or concatenation in queries
+  - `SEC-003`: Wildcard CORS (`*`) or `debug=True` exposure
+  - `REL-001`: Outbound HTTP calls (`requests`, `httpx`, `fetch`, `axios`) missing explicit timeouts
+- **Actionable outputs**: 0 to 100 health score, filterable findings with exact `file:line` references, a copy-paste **Agent Remediation Prompt** grouped by severity, optional `[AI Review]` findings when an LLM key is configured, and `.zip` / `.md` / `.html` / `.json` export.
+- **Built-in demos**: Ships with 3 runnable-style backend fixtures (`fastapi`, `express`, `hardened`) so you can test immediately without preparing files.
 
-Enter a product idea and VibeDoc generates:
+![VibeDoc v2.0 Backend Lens](./image/v2-backend-lens.png)
 
-- **Product overview**: background, target users, core value
-- **Technical solution**: stack selection, architecture design, technology comparison
-- **Development plan**: phases, timeline, resource allocation
-- **Deployment strategy**: environment setup, CI/CD, monitoring
-- **Growth strategy**: positioning, operations, growth tactics
+### 2. Spec Studio (Idea -> AI-Agent-Ready Spec Pack)
 
-### AI coding prompts
+Compile a product idea and optional reference URL (SSRF-guarded) into files coding agents can consume directly:
 
-Ready-to-use prompts for each feature module, written for Claude, GitHub Copilot, ChatGPT, and Cursor.
+- `SPEC.md`: Problem statement, non-goals, core user flows, data model, API contract, and security/failure invariants.
+- `AGENTS.md`: Concise repository contract (module boundaries, style rules, verification commands, invariants).
+- `TASKS.md`: 4 to 6 vertical slice cards with target files, acceptance criteria, runnable verification commands, and self-contained agent prompts.
+- **Diagrams & multi-format export**: Sanitized Mermaid v11 architecture and sequence diagrams, exported as an agent-ready `.zip` bundle or standalone `.md`, `.html`, `.docx`, and `.pdf` documents.
+- **Zero-key fallback**: Works in deterministic offline mode when no API key is configured, and upgrades automatically when a live provider is available.
 
-![AI Coding Prompts](./image/1.png)
+![VibeDoc v2.0 Spec Studio](./image/v2-spec-studio.png)
 
-### Diagrams
+### 3. CLI CI Gate & Zero-Dependency stdio MCP Server
 
-Mermaid-rendered system architecture diagrams, business flowcharts, Gantt charts, and technology comparison tables.
+The same Python core powers terminal workflows and agent tool calls:
 
-### Export
+- **CLI (`python -m vibedoc`)**: `audit`, `spec`, `mcp`, and `serve` subcommands. Passing `--fail-on critical|high|medium|low` exits with code `2` when findings meet or exceed the threshold, making it ready for GitHub Actions.
+- **stdio MCP server (`python -m vibedoc mcp`)**: Pure standard-library JSON-RPC 2.0 server exposing `analyze_backend_architecture`, `audit_backend_gaps`, and `generate_agent_spec_pack`.
 
-| Format | Good for |
-|--------|----------|
-| Markdown (.md) | Version control, GitHub |
-| Word (.docx) | Business documents, reports |
-| PDF (.pdf) | Formal proposals, archiving |
-| HTML (.html) | Web display, sharing |
+## Multi-Provider LLM Support
 
-![Generated Example](./image/2.png)
+VibeDoc never defaults to a paid OpenAI Platform key. When `VIBEDOC_PROVIDER=auto` (default), it selects the first configured provider in this order, or falls back cleanly to zero-key offline mode:
 
-## Example
+| Priority | Provider | Environment Variables | Default Model | Notes |
+| --- | --- | --- | --- | --- |
+| 1 | DeepSeek | `DEEPSEEK_API_KEY` | `deepseek-chat` | OpenAI-compatible endpoint |
+| 2 | Google Gemini | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | `gemini-2.5-flash` | Gemini OpenAI-compatible endpoint |
+| 3 | SiliconFlow | `SILICONFLOW_API_KEY` | `Qwen/Qwen2.5-72B-Instruct` | Backward-compatible with v1 |
+| 4 | Ollama (Local) | `OLLAMA_BASE_URL` (opt. `OLLAMA_MODEL`) | `qwen2.5-coder:7b` | No API key required |
+| 5 | OpenAI-Compatible BYOK | `VIBEDOC_API_BASE_URL` + `VIBEDOC_API_KEY` | `custom-model` | Any compatible endpoint |
+| 6 | Offline Deterministic | None required | `deterministic-offline` | Instant Backend Lens & offline Spec Packs |
 
-Input:
-
-```
-Develop an AR sign language translation app that can translate sign language
-into voice and text in real-time, and also translate voice and text into
-sign language gestures displayed in AR
-```
-
-Output: [the complete development plan](./HandVoice_Development_Plan.md). It covers:
-
-1. **Product overview**: target users (deaf community, healthcare workers, educators), core features, positioning
-2. **Technical architecture**: Mermaid diagrams for UI, backend services, ML model integration, database, AR rendering
-3. **Technology stack**: React Native, Node.js + Express, TensorFlow, spaCy, ARKit / ARCore, MongoDB
-4. **Timeline**: a 6-month plan with 3 milestones
-5. **AI coding prompts**: one per module, for example:
-
-```
-Feature: Hand Gesture Recognition Model
-
-Context:
-Building a real-time hand gesture recognition system for sign language translation.
-Need to detect and classify hand positions, movements, and facial expressions.
-
-Requirements:
-- Process video frames at 30+ FPS
-- Recognize 500+ sign language gestures
-- Support continuous gesture sequences
-- Handle varying lighting conditions
-
-Tech Stack:
-- TensorFlow/Keras for model training
-- MediaPipe for hand landmark detection
-- OpenCV for image preprocessing
-
-Constraints:
-- Must run on mobile devices (iOS/Android)
-- Model size < 50MB for mobile deployment
-- Inference time < 100ms per frame
-
-Expected Output:
-- Model architecture code
-- Training pipeline
-- Data preprocessing functions
-- Mobile optimization strategies
-```
+You can also override `VIBEDOC_PROVIDER` or `VIBEDOC_MODEL` globally, or supply session-only BYOK settings in the Web Studio header drawer (kept strictly in browser memory and never written to disk or `localStorage`).
 
 ## Quick Start
 
-### Online demo
+### Local Web Studio
 
-[Try VibeDoc on ModelScope](https://modelscope.cn/studios/JasonRobert/Vibedocs), no installation needed:
-
-1. Enter your product idea (for example, "Build a smart fitness app").
-2. Optionally add reference URLs for context.
-3. Click generate and wait 1 to 3 minutes.
-4. Review the plan and the AI coding prompts.
-5. Export to Markdown, Word, PDF, or HTML.
-
-### Local installation
-
-Prerequisites: Python 3.11+ and a [SiliconFlow API key](https://siliconflow.cn) (free to register).
+Prerequisites: Python 3.11+ (Python 3.12 recommended). No Node.js build step or API key is required.
 
 ```bash
 git clone https://github.com/calderbuild/VibeDoc.git
 cd VibeDoc
 
-python -m venv venv
-source venv/bin/activate      # Windows: venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
 pip install -r requirements.txt
-cp .env.example .env          # then add your API key
-```
-
-`.env`:
-
-```env
-# Required
-SILICONFLOW_API_KEY=your_api_key_here
-
-# Optional
-API_TIMEOUT=300
-LOG_LEVEL=INFO
-ENVIRONMENT=production
-```
-
-Run:
-
-```bash
+cp .env.example .env           # Optional: add DEEPSEEK_API_KEY or GEMINI_API_KEY for live AI
 python app.py
 ```
 
-The app starts at http://localhost:7860.
+Open `http://localhost:7860` to use the Studio (`GET /api/health` reports the active provider without exposing secrets).
+
+### CLI Examples
+
+```bash
+# Run the built-in vulnerable FastAPI demo in <1s (zero API keys)
+python -m vibedoc audit --sample fastapi
+
+# Audit a local backend directory as a CI gate (exits 2 on high/critical findings)
+python -m vibedoc audit ./src --fail-on high --out-dir ./vibedoc-report
+
+# Generate an offline Agent Spec Pack into a directory and a ZIP bundle
+python -m vibedoc spec "Multi-tenant webhook relay with idempotent retry queue" \
+  --stack fastapi_nextjs --offline --out-dir ./spec-out --zip ./spec-pack.zip
+```
+
+### MCP Server Setup (Claude Code, Cursor, Codex, Antigravity)
+
+Add VibeDoc to your client's MCP configuration:
+
+```json
+{
+  "mcpServers": {
+    "vibedoc": {
+      "command": "python",
+      "args": ["-m", "vibedoc", "mcp"],
+      "cwd": "/absolute/path/to/VibeDoc"
+    }
+  }
+}
+```
 
 ### Docker
 
 ```bash
-docker build -t vibedoc .
-docker run -p 7860:7860 -e SILICONFLOW_API_KEY=your_key vibedoc
+# Runs on http://localhost:7860 with built-in /api/health check (works even without .env)
+docker compose up --build
 ```
 
 ## Architecture
 
 ```
-┌─────────────────────────────────────────┐
-│         Gradio Web Interface            │
-│   (User Interaction + UI + Export)      │
-└─────────────────┬───────────────────────┘
-                  │
-┌─────────────────▼───────────────────────┐
-│       Core Processing Engine            │
-├─────────────────────────────────────────┤
-│  • Input Validation & Optimization      │
-│  • AI Generation Coordination           │
-│  • Content Quality Control              │
-│  • Multi-format Export                  │
-└──┬────────┬──────────┬─────────┬────────┘
-   │        │          │         │
-   ▼        ▼          ▼         ▼
-┌──────┐ ┌─────────┐ ┌─────────┐ ┌────────┐
-│ AI   │ │ Prompt  │ │ Content │ │ Export │
-│Model │ │Optimizer│ │Validator│ │Manager │
-└──────┘ └─────────┘ └─────────┘ └────────┘
++-----------------------------------------------------------------------+
+|  FastAPI Web Studio (app.py / vibedoc/web.py + static/)               |
+|  CLI & CI Gate (python -m vibedoc)                                    |
+|  Zero-Dep stdio MCP Server (python -m vibedoc mcp)                    |
++----------------------------------+------------------------------------+
+                                   |
+          +------------------------+------------------------+
+          v                                                 v
++-------------------------------+         +-------------------------------+
+| Backend Lens Engine           |         | Spec Studio Engine            |
+| - vibedoc/code_analyzer.py    |         | - vibedoc/spec_generator.py   |
+| - vibedoc/gap_auditor.py      |         | - vibedoc/mermaid_renderer.py |
+| - vibedoc/samples.py          |         | - vibedoc/bundle_exporter.py  |
++---------------+---------------+         +---------------+---------------+
+                |                                         |
+                +-------------------+---------------------+
+                                    v
++-----------------------------------------------------------------------+
+| Shared Core: models.py | security.py | llm_client.py | config.py      |
+| Document Export: export_manager.py (MD / HTML / DOCX / PDF / ZIP)     |
++-----------------------------------------------------------------------+
 ```
 
-Tech stack:
+## Testing & Verification
 
-- **UI**: Gradio 5.34.1
-- **Model**: Qwen2.5-72B-Instruct via the SiliconFlow API
-- **Diagrams**: Mermaid.js
-- **Export**: python-docx, reportlab
-- **Async**: asyncio, aiofiles
+```bash
+pytest -q
+ruff check .
+```
 
-## Who it is for
+## Documentation
 
-- **Developers**: check technical feasibility, generate project docs, get AI coding prompts.
-- **Product managers**: turn requirements into a technical plan, estimate timelines, draft proposals.
-- **Founders**: validate an idea, plan an MVP, prepare a technical plan for investors.
-- **Students**: learn architecture design, prepare for interviews, plan a graduation project.
-
-## Contributing
-
-Bug reports, feature ideas, documentation fixes, and code are all welcome.
-
-1. Fork the repository.
-2. Create a branch (`git checkout -b feature/your-feature`).
-3. Commit your changes.
-4. Push the branch and open a pull request.
+- [Deployment Guide](./DEPLOYMENT.md)
+- [Security Policy](./SECURITY.md)
+- [Contributor & Agent Guidelines](./AGENTS.md)
+- [v1 Sample Development Plan](./HandVoice_Development_Plan.md)
 
 ## Community
 
@@ -220,28 +183,6 @@ Bug reports, feature ideas, documentation fixes, and code are all welcome.
 
 Scan to join the VibeDoc community group.
 </div>
-
-## Documentation
-
-- [Deployment Guide](./DEPLOYMENT.md)
-- [Security Policy](./SECURITY.md)
-- [Contributor and agent guidelines](./AGENTS.md)
-
-## Roadmap
-
-- [ ] More models (GPT-4, Claude, etc.)
-- [ ] Team collaboration
-- [ ] Plan version management
-- [ ] Online editor
-- [ ] Mobile support
-- [ ] Template marketplace
-- [ ] API
-
-## Acknowledgments
-
-- Qwen2.5-72B-Instruct by Alibaba Cloud
-- Gradio
-- SiliconFlow
 
 ## License
 
@@ -262,10 +203,11 @@ To cite VibeDoc, use GitHub's "Cite this repository" widget (`CITATION.cff`) or:
 
 ```bibtex
 @software{luo_vibedoc_2026,
-  author = {Luo, Lin},
-  title  = {VibeDoc: AI Product Manager and Software Architecture Specification Agent},
-  year   = {2026},
-  url    = {https://github.com/calderbuild/VibeDoc}
+  author  = {Luo, Lin},
+  title   = {VibeDoc: Bidirectional AI Architecture Studio for Agent Spec Packs and Backend Gap Audits},
+  version = {2.0.0},
+  year    = {2026},
+  url     = {https://github.com/calderbuild/VibeDoc}
 }
 ```
 

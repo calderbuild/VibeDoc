@@ -1,327 +1,166 @@
-# 🚀 VibeDoc 部署指南
+# VibeDoc v2.0 部署指南
 
-## 📋 目录
-- [快速部署](#快速部署)
-- [魔塔ModelScope部署](#魔塔modelscope部署)
-- [Docker部署](#docker部署)
-- [本地开发](#本地开发)
-- [环境配置](#环境配置)
-- [故障排除](#故障排除)
+本文档覆盖 VibeDoc v2.0 的全部实测部署与接入方式，包括本地 Python 运行、命令行 CI 门禁、零依赖 stdio MCP 服务、Docker Compose 容器部署、Vercel FastAPI 托管，以及 Hugging Face / ModelScope Docker Spaces 托管。
 
-## 🚀 快速部署
+VibeDoc v2.0 默认支持零密钥离线运行。即便不配置任何模型 API Key，也可以直接使用后端架构逆向映射和 7 项确定性缺口检查，并导出 Mermaid 图表与确定性 Agent 规格包。
 
-### 方法1：魔塔ModelScope一键部署（推荐）
+## 1. 本地 Python 运行
 
-1. **登录魔塔ModelScope**
-   - 访问 [ModelScope](https://modelscope.cn)
-   - 注册并登录账户
-
-2. **导入项目**
-   ```
-   仓库地址: https://github.com/calderbuild/VibeDoc.git
-   分支: modelscope
-   SDK: Gradio
-   ```
-
-3. **配置环境变量**
-   ```bash
-   SILICONFLOW_API_KEY=your_api_key_here
-   NODE_ENV=production
-   PORT=3000
-   ```
-
-4. **启动部署**
-   - 点击"启动"按钮
-   - 等待构建完成
-
-### 方法2：本地快速启动
+环境要求：Python 3.11+（推荐 Python 3.12）。
 
 ```bash
-# 克隆项目
 git clone https://github.com/calderbuild/VibeDoc.git
 cd VibeDoc
 
-# 切换到正确分支
-git checkout modelscope
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
 
-# 安装依赖
 pip install -r requirements.txt
-
-# 配置环境变量
-cp .env.example .env
-# 编辑 .env 文件，添加你的API密钥
-
-# 启动应用
+cp .env.example .env           # 可选：不配置密钥也能以离线模式启动
 python app.py
 ```
 
-## 🌟 魔塔ModelScope部署
+服务默认监听 `0.0.0.0:7860`，打开 `http://localhost:7860` 进入 Web Studio，健康检查接口为 `GET http://localhost:7860/api/health`。
 
-### 完整部署配置
+## 2. CLI 与 CI 门禁
 
-**项目信息：**
-- **仓库地址：** `https://github.com/calderbuild/VibeDoc.git`
-- **分支：** `modelscope`
-- **SDK：** `Gradio`
-- **Python版本：** `3.11`
-
-**环境变量配置：**
-
-| 变量名 | 值 | 说明 | 必填 |
-|--------|----|----|------|
-| `SILICONFLOW_API_KEY` | `your_api_key` | Silicon Flow API密钥 | ✅ |
-| `NODE_ENV` | `production` | 运行环境 | ✅ |
-| `PORT` | `3000` | 应用端口 | ✅ |
-| `DEEPWIKI_SSE_URL` | `http://localhost:8080` | DeepWiki MCP服务 | ❌ |
-| `FETCH_SSE_URL` | `http://localhost:8081` | 通用抓取MCP服务 | ❌ |
-| `DOUBAO_SSE_URL` | `http://localhost:8082` | 图像生成MCP服务 | ❌ |
-| `DOUBAO_API_KEY` | `your_doubao_key` | Doubao API密钥 | ❌ |
-
-### 部署步骤详解
-
-1. **准备API密钥**
-   - 访问 [Silicon Flow](https://siliconflow.cn) 注册账户
-   - 获取免费API密钥
-
-2. **创建创空间**
-   - 在ModelScope中创建新的创空间
-   - 选择"从Git仓库导入"
-
-3. **配置项目设置**
-   ```yaml
-   title: "VibeDoc AI Agent - Agent应用开发赛道"
-   emoji: "🤖"
-   sdk: gradio
-   sdk_version: 5.34.1
-   app_file: app.py
-   ```
-
-4. **设置环境变量**
-   - 在创空间设置中添加环境变量
-   - 确保 `SILICONFLOW_API_KEY` 正确配置
-
-5. **构建和部署**
-   - 点击"构建"按钮
-   - 等待构建完成
-   - 测试应用功能
-
-### 常见问题解决
-
-**问题1：构建失败**
-- 确保使用 `modelscope` 分支
-- 检查 `requirements.txt` 文件是否存在
-- 验证Python版本兼容性
-
-**问题2：API调用失败**
-- 检查 `SILICONFLOW_API_KEY` 是否正确
-- 验证API密钥是否有效
-- 确认网络连接正常
-
-**问题3：MCP服务不可用**
-- MCP服务是可选的，不影响核心功能
-- 如果不使用外部链接解析，可以忽略相关错误
-
-## 🐳 Docker部署
-
-### 使用Docker Compose（推荐）
+无需启动 Web 服务，即可直接通过 `python -m vibedoc` 审计仓库或生成规格包。
 
 ```bash
-# 克隆项目
+# 试跑内置 FastAPI 漏洞示例并输出 Markdown 报告
+python -m vibedoc audit --sample fastapi
+
+# 审计本地代码目录，命中 high 及以上缺口时返回退出码 2（可直接接入 GitHub Actions）
+python -m vibedoc audit ./src --fail-on high --out-dir ./vibedoc-report
+
+# 输出 JSON 或打包 ZIP
+python -m vibedoc audit ./src --format json --zip ./audit-bundle.zip
+
+# 离线零密钥生成 Agent 规格包（SPEC.md / AGENTS.md / TASKS.md / Mermaid 图）
+python -m vibedoc spec "Build a multi-tenant webhook relay with retry queue" \
+  --stack fastapi_nextjs --lang en --offline --out-dir ./spec-out
+
+# 通过 CLI 启动 Web Studio（支持自定义端口）
+python -m vibedoc serve --host 0.0.0.0 --port 7860
+```
+
+退出码约定：`0` 表示成功且通过门禁，`1` 表示参数或运行错误，`2` 表示触发 `--fail-on` 审计门禁。
+
+## 3. 接入 AI 编程 Agent（stdio MCP 服务器）
+
+`python -m vibedoc mcp` 启动基于标准库的零外部依赖 JSON-RPC 2.0 stdio MCP 服务器，暴露三个工具：`analyze_backend_architecture`、`audit_backend_gaps` 和 `generate_agent_spec_pack`。日志全部写入 `stderr`，`stdout` 仅输出协议帧。
+
+在 Claude Code、Cursor、Codex 或 Antigravity 的 MCP 配置中加入：
+
+```json
+{
+  "mcpServers": {
+    "vibedoc": {
+      "command": "python",
+      "args": ["-m", "vibedoc", "mcp"],
+      "cwd": "/absolute/path/to/VibeDoc"
+    }
+  }
+}
+```
+
+如果使用虚拟环境，将 `command` 指向 `.venv/bin/python` 即可。
+
+## 4. Docker 与 Docker Compose 部署
+
+仓库根目录的 `Dockerfile` 基于 `python:3.12-slim`，以非 root 用户 `appuser`（UID 1000）运行，暴露端口 `7860`，内置 `/api/health` 健康检查。
+
+### 使用 Docker Compose
+
+```bash
 git clone https://github.com/calderbuild/VibeDoc.git
 cd VibeDoc
 
-# 配置环境变量
+# 可选：需要在线 AI 增强时再创建 .env，缺失 .env 时 compose 也能正常启动
 cp .env.example .env
-# 编辑 .env 文件
 
-# 启动服务
-docker-compose up -d
-
-# 查看日志
-docker-compose logs -f vibedoc
+docker compose up --build -d
+docker compose logs -f vibedoc
 ```
 
-### 使用Docker直接构建
+验证服务状态：
 
 ```bash
-# 构建镜像
-docker build -t vibedoc .
-
-# 运行容器
-docker run -d \
-  --name vibedoc \
-  -p 3000:3000 \
-  -e SILICONFLOW_API_KEY=your_api_key \
-  -e NODE_ENV=production \
-  vibedoc
+curl -fsS http://localhost:7860/api/health
 ```
 
-## 💻 本地开发
-
-### 环境要求
-- Python 3.11+
-- pip 或 pipenv
-- Git
-
-### 开发环境设置
+### 使用纯 Docker 命令
 
 ```bash
-# 1. 克隆项目
-git clone https://github.com/calderbuild/VibeDoc.git
-cd VibeDoc
+docker build -t vibedoc:2.0 .
 
-# 2. 创建虚拟环境（可选）
-python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+# 零密钥离线模式启动
+docker run -d --name vibedoc -p 7860:7860 vibedoc:2.0
 
-# 3. 安装依赖
-pip install -r requirements.txt
-
-# 4. 配置环境变量
-cp .env.example .env
-# 编辑 .env 文件，添加必要的配置
-
-# 5. 启动开发服务器
-python app.py
+# 启用 DeepSeek 在线模型
+docker run -d --name vibedoc -p 7860:7860 \
+  -e DEEPSEEK_API_KEY=your_deepseek_key \
+  vibedoc:2.0
 ```
 
-### 开发工具推荐
+## 5. Vercel Python FastAPI 部署
 
-- **IDE：** VS Code, PyCharm
-- **Python插件：** Python Extension Pack
-- **代码格式化：** Black, isort
-- **类型检查：** mypy
-- **测试框架：** pytest
+仓库根目录已内置 `vercel.json` 与 `.vercelignore`，通过 Vercel 原生 FastAPI 运行时直接托管 `app.py` 与 `vibedoc/static/**` 静态资源（公开演示站：`https://vibedoc-seven.vercel.app`）。
 
-## ⚙️ 环境配置
-
-### 必填配置
+1. 安装并登录 Vercel CLI 后，在仓库根目录执行部署：
 
 ```bash
-# Silicon Flow API密钥（必填）
-SILICONFLOW_API_KEY=your_siliconflow_api_key
-
-# 应用配置
-NODE_ENV=production
-PORT=3000
+vercel --prod --yes
 ```
 
-### 可选配置
+2. 面向公开访问的演示站点建议保持零服务端环境变量，避免访客消耗个人模型额度。零密钥状态下，Backend Lens、确定性 Spec Pack 以及 `.zip`/`.md`/`.html`/`.docx`/`.pdf` 导出均正常可用，访客也可以在页面顶部抽屉填入仅驻留浏览器内存的会话级 BYOK 密钥。
+3. 部署后执行健康检查，确认 `/api/health` 返回 HTTP 200 且 `provider` 为 `offline`：
 
 ```bash
-# MCP服务配置（可选）
-DEEPWIKI_SSE_URL=http://localhost:8080
-FETCH_SSE_URL=http://localhost:8081
-DOUBAO_SSE_URL=http://localhost:8082
-DOUBAO_API_KEY=your_doubao_api_key
-
-# 调试配置
-DEBUG=false
-LOG_LEVEL=INFO
-API_TIMEOUT=120
-MCP_TIMEOUT=30
+curl -fsS https://your-deployment.vercel.app/api/health
 ```
 
-### 配置文件说明
+## 6. Hugging Face / ModelScope Docker Spaces 部署
 
-- `.env.example`: 环境变量模板
-- `app_config.yaml`: 魔塔部署配置
-- `requirements.txt`: Python依赖
-- `Dockerfile`: Docker镜像配置
-- `docker-compose.yml`: 容器编排配置
+VibeDoc v2.0 已切换为 FastAPI + 零构建静态前端，托管到 Spaces 平台时直接选用 Docker SDK：
 
-## 🛠️ 故障排除
+1. 新建 Space / 创空间并选择 **Docker** SDK，从 `https://github.com/calderbuild/VibeDoc` 的默认分支（`master`）导入。
+2. 确认应用端口为 `7860`（与 `Dockerfile` 中 `EXPOSE 7860` 和 `PORT=7860` 一致，平台若注入自定义 `PORT`，`app.py` 会自动读取）。
+3. 按需在平台 Secrets 中添加任意一个模型密钥（如 `DEEPSEEK_API_KEY` 或 `GEMINI_API_KEY`）。不填密钥时，空间会以零密钥确定性模式直接运行。
 
-### 常见错误及解决方案
+## 7. 环境变量参考
 
-**错误1：`ModuleNotFoundError`**
-```bash
-# 解决方案：重新安装依赖
-pip install -r requirements.txt
-```
+`VIBEDOC_PROVIDER=auto`（默认）时，按以下顺序自动探测在线供应商：`deepseek` -> `gemini` -> `siliconflow` -> `ollama` -> `openai_compatible` -> `offline`。
 
-**错误2：API密钥错误**
-```bash
-# 检查环境变量
-echo $SILICONFLOW_API_KEY
+| 变量名 | 默认值 | 说明 |
+| --- | --- | --- |
+| `HOST` | `0.0.0.0` | HTTP 监听地址 |
+| `PORT` | `7860` | HTTP 监听端口 |
+| `ENVIRONMENT` | `development` | 运行环境标识（Docker 中默认 `production`） |
+| `DEBUG` | `false` | 调试开关 |
+| `LOG_LEVEL` | `INFO` | 日志级别 |
+| `VIBEDOC_PROVIDER` | `auto` | 可选 `auto`、`deepseek`、`gemini`、`siliconflow`、`ollama`、`openai_compatible`、`offline` |
+| `VIBEDOC_MODEL` | 空 | 全局模型名覆盖，不填则使用对应供应商默认模型 |
+| `DEEPSEEK_API_KEY` | 空 | 优先级 1，默认模型 `deepseek-chat` |
+| `GEMINI_API_KEY` | 空 | 优先级 2，默认模型 `gemini-2.5-flash`（兼容 `GOOGLE_API_KEY`） |
+| `SILICONFLOW_API_KEY` | 空 | 优先级 3，默认模型 `Qwen/Qwen2.5-72B-Instruct` |
+| `OLLAMA_BASE_URL` | 空 | 优先级 4，例如 `http://localhost:11434`（免密钥） |
+| `OLLAMA_MODEL` | `qwen2.5-coder:7b` | Ollama 默认模型名 |
+| `VIBEDOC_API_BASE_URL` | 空 | 优先级 5，自定义 OpenAI 兼容端点地址 |
+| `VIBEDOC_API_KEY` | 空 | 优先级 5，自定义 OpenAI 兼容端点密钥 |
+| `API_TIMEOUT` | `90` | 上游 LLM HTTP 请求超时（秒） |
+| `DEEPWIKI_MCP_URL` | 空 | 可选外部 DeepWiki MCP 端点（默认关闭） |
+| `FETCH_MCP_URL` | 空 | 可选外部 Fetch MCP 端点（默认关闭） |
+| `MCP_TIMEOUT` | `30` | 外部 MCP 超时（秒） |
 
-# 验证密钥格式
-# 应该以 "sk-" 开头
-```
+## 8. 故障排查
 
-**错误3：端口占用**
-```bash
-# 查找占用端口的进程
-lsof -i :3000
-
-# 杀死进程
-kill -9 <PID>
-
-# 或者更改端口
-export PORT=3001
-```
-
-**错误4：网络连接问题**
-```bash
-# 测试网络连接
-curl -I https://api.siliconflow.cn/v1/chat/completions
-
-# 检查防火墙设置
-# 确保端口3000可以访问
-```
-
-### 日志调试
+检查当前配置是否合法（不会打印任何密钥值）：
 
 ```bash
-# 查看应用日志
-tail -f /var/log/vibedoc.log
-
-# Docker日志
-docker logs vibedoc
-
-# 实时日志
-docker logs -f vibedoc
+python -c "from config import AppConfig; c = AppConfig(); print(c.validate_config()); print(c.get_config_summary())"
 ```
 
-### 性能优化
-
-1. **内存优化**
-   - 增加容器内存限制
-   - 使用更高效的Python版本
-
-2. **网络优化**
-   - 配置CDN加速
-   - 使用负载均衡
-
-3. **缓存优化**
-   - 启用Redis缓存
-   - 配置HTTP缓存头
-
-## 📞 技术支持
-
-如果遇到问题，请：
-
-1. 检查本文档的故障排除部分
-2. 查看项目Issues页面
-3. 提交新的Issue并提供：
-   - 错误信息
-   - 系统环境
-   - 配置信息
-   - 复现步骤
-
-## 🔄 更新升级
-
-```bash
-# 拉取最新代码
-git pull origin modelscope
-
-# 更新依赖
-pip install -r requirements.txt --upgrade
-
-# 重启应用
-docker-compose restart vibedoc
-```
-
----
-
-**🎯 提示：** 建议优先使用魔塔ModelScope部署，这是最简单且稳定的方式。本地开发时使用Docker可以确保环境一致性。
+- **端口 `7860` 被占用**：通过 `PORT=8080 python app.py` 或 `python -m vibedoc serve --port 8080` 更换端口。
+- **配置了 `VIBEDOC_PROVIDER` 但未配置对应密钥**：`validate_config()` 会返回缺失的变量名，改为 `VIBEDOC_PROVIDER=auto` 或 `offline` 即可回退零密钥模式。
+- **容器健康检查不通过**：运行 `docker logs vibedoc` 确认服务已在 `7860` 启动且 `/api/health` 返回 HTTP 200。
